@@ -27,7 +27,7 @@ try:  # fuente única: memory_decay.py
     from memory_decay import PIN_IMPORTANCE
 except ImportError:
     PIN_IMPORTANCE = 0.95
-API_KEY = os.getenv("AGS_API_KEY", "")  # cabecera X-API-Key de AGs-Core
+API_KEY = os.getenv("UCS_API_KEY") or os.getenv("AGS_API_KEY") or ""  # cabecera X-API-Key opcional
 
 st.set_page_config(page_title="Cognitive Stack UI", layout="wide")
 APP_NAME = "ucs_ui"
@@ -42,11 +42,11 @@ class ApiError(Exception):
     """Error de la API con un mensaje listo para mostrar al usuario."""
 
 
-def api_post(path: str, payload: dict, timeout: int) -> requests.Response:
+def api_request(method: str, path: str, timeout: int, payload: dict | None = None) -> requests.Response:
     url = f"{API_URL}{path}"
     try:
-        res = requests.post(url, json=payload, timeout=timeout,
-                            headers={"X-API-Key": API_KEY} if API_KEY else None)
+        res = requests.request(method, url, json=payload, timeout=timeout,
+                               headers={"X-API-Key": API_KEY} if API_KEY else None)
         res.raise_for_status()
         return res
     except requests.Timeout:
@@ -60,6 +60,10 @@ def api_post(path: str, payload: dict, timeout: int) -> requests.Response:
                        f"{e.response.text[:300]}") from None
 
 
+def api_post(path: str, payload: dict, timeout: int) -> requests.Response:
+    return api_request("POST", path, timeout, payload)
+
+
 def render_message(msg: dict) -> None:
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
@@ -67,7 +71,7 @@ def render_message(msg: dict) -> None:
             st.caption(f"Memorias utilizadas: {msg['memorias']}")
 
 
-tab_chat, tab_ingest = st.tabs(["Chat con Memoria", "Ingesta Manual"])
+tab_chat, tab_ingest, tab_status = st.tabs(["Chat con Memoria", "Ingesta Manual", "Estado de Memoria"])
 
 with tab_chat:
     st.session_state.setdefault("messages", [])
@@ -126,3 +130,32 @@ with tab_ingest:
             else:
                 st.success("Memoria guardada y fijada." if score >= PIN_IMPORTANCE
                            else "Memoria guardada.")
+
+with tab_status:
+    col1, col2 = st.columns([1, 1])
+    with col1:
+        st.button("Actualizar estado")
+    with col2:
+        prune = st.button("Purgar memorias olvidadas")
+
+    if prune:
+        try:
+            res = api_request("POST", "/prune", TIMEOUT_INGEST).json()
+            st.info(f"Memorias eliminadas: {res.get('deleted_count', 0)}")
+        except ApiError as e:
+            st.error(str(e))
+
+    try:
+        memories = api_request("GET", "/memories", TIMEOUT_INGEST).json()
+        if not memories:
+            st.info("No hay memorias almacenadas todavía.")
+        else:
+            for item in memories:
+                dl = item.get("days_left", "")
+                if dl in ("", None):
+                    item["days_left"] = "∞ (fijada)"
+                elif isinstance(dl, (int, float)):
+                    item["days_left"] = f"{dl:.1f}"
+            st.dataframe(memories, use_container_width=True)
+    except ApiError as e:
+        st.error(str(e))

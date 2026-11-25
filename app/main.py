@@ -227,6 +227,16 @@ def chat(req: ChatRequest, x_api_key: str | None = Security(api_key_header)):
             f"- [{m.subject}] (S={s:.2f}) {m.fact_contents[:300]}" for m, _, s in hits)
     return {"answer": answer, "used_memory_ids": [m.id for m, _, _ in hits]}
 
+@app.get("/memories")
+def memories(x_api_key: str | None = Security(api_key_header)):
+    auth(x_api_key)
+    return memory_store.list_memories()
+
+@app.post("/prune")
+def prune(x_api_key: str | None = Security(api_key_header)):
+    auth(x_api_key)
+    return memory_store.prune()
+
 @app.get("/memory/stats")
 def memory_stats(x_api_key: str | None = Security(api_key_header)):
     auth(x_api_key)
