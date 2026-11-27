@@ -8,7 +8,7 @@ Carbono SWCNT con Optimizaci´on Inteligente
 (2026)
 
 L´azaro L´opez Paz del Prat de Llobregat, Barcelona, Espa˜na Grok (xAI)
-Asistente T´ecnico Avanzado lp-lazaro@hotmail.com
+Asistente T´ecnico Avanzado <correo-redactado>
 
 24 de mayo de 2026
 

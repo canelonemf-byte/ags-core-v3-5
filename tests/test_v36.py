@@ -41,7 +41,7 @@ def test_project_agent_retrieval_and_tool():
 
 
 def test_project_agent_runs_check():
-    out = asyncio.run(get_agent("proj_helioatlas_helio3").run("revisa la licencia y el copyright"))
+    out = asyncio.run(get_agent("proj_neuroglyq").run("revisa la licencia y el copyright"))
     assert "license_check" in out["output"] and out["report"].endswith("license_check.md")
 
 
@@ -195,14 +195,14 @@ def test_supervisor_bounds(tmp_path):
 
 def test_supervisor_cycle_writes_reports(tmp_path):
     s = _sup(tmp_path, max_workers=3, workers_per_project=2)
-    r = s.submit("x", projects=["helioatlas-helio3", "neuroglyq"], kinds=list(checks.KINDS))
+    r = s.submit("x", projects=["sensores-cuanticos", "neuroglyq"], kinds=list(checks.KINDS))
     assert r["subtasks"] == 6
     st = s.run_cycle()
     assert st["done"] == 6 and st["errors"] == 0
-    rep = json.loads((tmp_path / "reports" / "helioatlas-helio3" / "license_check.json").read_text())
+    rep = json.loads((tmp_path / "reports" / "sensores-cuanticos" / "license_check.json").read_text())
     assert rep["summary"]["sub_agents"] == 2
-    # helioatlas: MIT (código) + CC BY 4.0 (documentos) por decisión del autor (2026-10-18);
-    # avisos de reserva sustituidos -> sin hallazgos altos (las menciones de patente quedan en medium)
+    # sensores-cuanticos sigue en knowledge/ con LICENSE MIT; helioatlas-helio3
+    # se retiró de knowledge/ el 2026-11-27 para no republicar textos restrictivos.
     assert not any(f["severity"] == "high" for f in rep["findings"])
     assert not any(f["kind"] == "no_mit" for f in rep["findings"])
     assert (tmp_path / "reports" / "neuroglyq" / "missing_pieces.md").exists()

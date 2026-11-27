@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — Port de Barcelona (comunicación)
 
-- **Para:** comunicacioport@portdebarcelona.cat
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A (El Prat): proyecto simulado NH₃ RFNBO — solicitar reenvío a transición energética
 

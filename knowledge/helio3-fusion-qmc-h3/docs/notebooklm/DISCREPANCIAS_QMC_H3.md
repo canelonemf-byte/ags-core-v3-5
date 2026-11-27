@@ -122,7 +122,7 @@ r_L (p, 14,7 MeV) ~ 5 cm en 10 T. El texto admite que hace falta control sub-mm 
 | Informe gravedad-tiempo | Prohíbe control gravitatorio macro. IQM habla de curvatura local. QMC-H3 no debe heredar esa capa. |
 | MEI-RIT | Presupuesto 53–95 k€ y 18 meses. QMC-H3 no tiene presupuesto ni TRL de dispositivo. No son el mismo «nivel de realizabilidad». |
 
-Correo `qmc-h3@fusion-innovacion.org`: contacto conceptual; no acredita un consorcio.
+Correo `<correo-redactado>`: contacto conceptual; no acredita un consorcio.
 
 ---
 

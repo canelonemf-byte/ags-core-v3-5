@@ -142,5 +142,5 @@ modelos 0D y 1D han sido validados y el código de simulación está listo para 
 ejecución. 
 ●  D isp o sició n :  El diseño está preparado para la  Fase 1 de simulació n  detallada  y 
 validación de ingeniería estructural.Pun to  de co n tacto  co n cep tual:  
-qmc-h3@fusion-innovacion.org 
+<correo-redactado> 
  

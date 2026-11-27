@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — Consorci Zona Franca Barcelona
 
-- **Para:** info@zfbarcelona.es
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A: piloto NH₃ RFNBO (simulación) — búsqueda de socio con planta / utilities en Zona Franca–El Prat
 

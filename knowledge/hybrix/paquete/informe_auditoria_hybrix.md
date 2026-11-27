@@ -125,7 +125,7 @@ Para desplegar la versión refactorizada de la API HYBRIX en entornos de producc
 Antes de iniciar el servicio, establezca las variables de entorno para garantizar la máxima seguridad y persistencia:
 
 ```bash
-export HYBRIX_API_KEY="clave-segura-generada-de-al-menos-32-caracteres"
+export HYBRIX_API_KEY="REDACTADO"
 export HYBRIX_PORT="8000"
 export HYBRIX_MAX_RECORDS="200000"
 export HYBRIX_SYNC_ON_WRITE="1"

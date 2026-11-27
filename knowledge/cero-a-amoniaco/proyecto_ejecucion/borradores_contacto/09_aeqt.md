@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — AEQT
 
-- **Para:** aeqt@aeqtonline.com
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A: NH₃ RFNBO simulado (El Prat) — búsqueda de socio químico / offtake futuro
 

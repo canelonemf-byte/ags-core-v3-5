@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — IREC (KTT)
 
-- **Para:** ktt@irec.cat
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A: dossier E2 amoníaco RFNBO El Prat — consulta de partnership / validación
 

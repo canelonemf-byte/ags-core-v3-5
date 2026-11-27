@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — Messer Ibérica
 
-- **Para:** info.es@messergroup.com
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A (El Prat / ZAL Prat): dossier E2 NH₃ RFNBO — posible sinergia con ecosistema H₂ SympH2ony
 

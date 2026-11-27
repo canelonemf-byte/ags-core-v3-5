@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — Xarxa H2CAT
 
-- **Para:** miquel.anglada@eurecat.org
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A: caso piloto NH₃ RFNBO (E2) en El Prat — posible colaboración I+D
 

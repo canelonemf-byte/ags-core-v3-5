@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — IDAE (consultas PRTR / H₂)
 
-- **Para:** consultas.prtr@idae.es
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** Consulta elegibilidad: piloto NH₃/H₂ ~0,5 MWe (CERO-A, El Prat) frente a programas H₂
 

@@ -1,7 +1,7 @@
 <!-- NO ENVIAR sin aprobación explícita de Lázaro López Paz -->
 # Borrador — Vall de l'Hidrogen de Catalunya
 
-- **Para:** info@h2valley.cat
+- **Para:** <correo-redactado>
 - **De (propuesto):** Lázaro López Paz \<email_del_autor\>
 - **Asunto:** CERO-A: proyecto simulado de NH₃ RFNBO en El Prat — dossier reproducible (no es oferta de inversión)
 
