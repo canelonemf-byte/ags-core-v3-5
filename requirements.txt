@@ -14,6 +14,7 @@ pyyaml>=6
 
 # Proxy LLM (Grok + Gemini). Opcional si solo usas agentes locales.
 litellm[proxy]>=1.50,<1.104
+prisma>=0.11.0,<1.0  # el proxy de LiteLLM lo importa al tratar errores de autenticación: sin él, 500 en vez de 401 (revisión 2-12-2026)
 # filelock>=4.2.1 cierra CVE-2026-1129xx; litellm>=1.104 exige filelock<4 (incompatible).
 filelock>=4.2.1
 

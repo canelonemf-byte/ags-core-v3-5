@@ -94,8 +94,19 @@ class MatrizActualizarTodo(MatrizAgent):
 register(MatrizActualizarTodo)
 
 
+def _weekly_last_disco() -> float:
+    """Última ejecución semanal guardada en disco (campo "ts" de WEEKLY_STATUS).
+    Así un reinicio del autopilot (estado en memoria vacío) no vuelve a lanzar el ciclo semanal."""
+    try:
+        return float(json.loads(WEEKLY_STATUS.read_text(encoding="utf-8")).get("ts", 0) or 0)
+    except (OSError, ValueError, TypeError, AttributeError):
+        return 0.0
+
+
 def run_weekly_due(state: dict, now=None) -> bool:
     now = now or time.time()
+    if "matriz_weekly_last" not in state:
+        state["matriz_weekly_last"] = _weekly_last_disco()
     if now - state.get("matriz_weekly_last", 0) < WEEKLY:
         return False
     state["matriz_weekly_last"] = now

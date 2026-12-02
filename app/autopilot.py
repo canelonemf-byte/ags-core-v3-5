@@ -88,6 +88,61 @@ def maybe_build_app_reports(state: dict, now: float | None = None, runner=None) 
             res["rc"], res["segundos"], res["timeout"], APP_REPORTS_TIMEOUT, APP_REPORTS_INTERVAL)
     return res
 
+# A1 (revisión 2-12-2026): si monitor_servicios da "aviso" con servicios caídos en 2 comprobaciones
+# seguidas, se lanza scripts/recuperar_todo.sh --solo-servicios en segundo plano (idempotente: solo
+# arranca lo que no responde). Con espera mínima entre intentos para no entrar en bucle.
+# Desactivar con AGS_AUTORECOVER=0.
+AUTORECOVER = os.getenv("AGS_AUTORECOVER", "1") != "0"
+AUTORECOVER_AVISOS = int(os.getenv("AGS_AUTORECOVER_AVISOS", 2))
+AUTORECOVER_COOLDOWN = float(os.getenv("AGS_AUTORECOVER_COOLDOWN", 30 * 60))
+RECOVER_SCRIPT = APP.parent / "scripts" / "recuperar_todo.sh"
+RECOVER_LOG = Path(os.getenv("AGS_AUTORECOVER_LOG", "/workspace/agsgpt/recuperar_auto.log"))
+MONITOR_STATUS = APP.parent / "data" / "subagentes" / "monitor_servicios.json"
+
+
+def maybe_autorecover(state: dict, now: float | None = None, status_file: Path | None = None,
+                      launcher=None) -> str | None:
+    """Llamar justo después de que monitor_servicios se haya ejecutado. Lleva la cuenta de avisos
+    seguidos en state["monitor_avisos"]; al llegar a AUTORECOVER_AVISOS lanza el script de recuperación.
+    Devuelve "lanzado", "cooldown", "aviso_1"... o None si todo responde. launcher permite inyectar en tests."""
+    if not AUTORECOVER:
+        return None
+    import json
+    now = time.time() if now is None else now
+    status_file = status_file or MONITOR_STATUS
+    try:
+        st = json.loads(Path(status_file).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    caidos = [k for k, v in (st.get("servicios") or {}).items() if v != "http_200"]
+    if st.get("estado") == "ok" or not caidos:
+        state["monitor_avisos"] = 0
+        return None
+    state["monitor_avisos"] = state.get("monitor_avisos", 0) + 1
+    if state["monitor_avisos"] < AUTORECOVER_AVISOS:
+        log.warning("monitor_servicios: aviso %d/%d, no responden %s", state["monitor_avisos"], AUTORECOVER_AVISOS, caidos)
+        return f"aviso_{state['monitor_avisos']}"
+    if now - state.get("autorecover_last", 0) < AUTORECOVER_COOLDOWN:
+        log.warning("monitor_servicios: %s siguen caídos; recuperación en espera (cooldown)", caidos)
+        return "cooldown"
+    state["autorecover_last"] = now
+    state["monitor_avisos"] = 0
+    if launcher is None:
+        import subprocess
+        def launcher(cmd):
+            RECOVER_LOG.parent.mkdir(parents=True, exist_ok=True)
+            with open(RECOVER_LOG, "ab") as fh:
+                subprocess.Popen(cmd, cwd=str(APP.parent), stdout=fh, stderr=subprocess.STDOUT,
+                                 stdin=subprocess.DEVNULL, start_new_session=True)
+    if not RECOVER_SCRIPT.is_file():
+        log.error("monitor_servicios: falta %s; no puedo recuperar %s", RECOVER_SCRIPT, caidos)
+        return None
+    launcher(["bash", str(RECOVER_SCRIPT), "--solo-servicios"])
+    log.warning("monitor_servicios: %d avisos seguidos (%s): lanzado recuperar_todo.sh --solo-servicios (log %s)",
+                AUTORECOVER_AVISOS, caidos, RECOVER_LOG)
+    return "lanzado"
+
+
 _stop = False
 
 
@@ -138,6 +193,8 @@ def main(argv=None):
                 ran = _sa.run_due(_sub_state)
                 if ran:
                     log.info("sub-agentes ejecutados: %s", ",".join(ran))
+                if "monitor_servicios" in ran:
+                    maybe_autorecover(_sub_state)
             except Exception:
                 log.exception("fallo en sub-agentes")
             try:  # matriz_el_prat: ingesta diaria de fuentes públicas (no bloquea si una fuente cae)
