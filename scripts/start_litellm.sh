@@ -13,14 +13,18 @@ if [ -f "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
   exit 0
 fi
 
-# Cargar claves sin echo (set -a exporta; set +a deja de exportar)
+# Cargar claves sin echo (set -a exporta; set +a deja de exportar). Nunca hay valor por defecto.
 set -a
 [ -f "${HOME}/.secrets/xai.env" ] && . "${HOME}/.secrets/xai.env"
 [ -f "${HOME}/.secrets/gemini.env" ] && . "${HOME}/.secrets/gemini.env"
+[ -f "${LITELLM_ENV_FILE:-$HOME/.secrets/litellm.env}" ] && . "${LITELLM_ENV_FILE:-$HOME/.secrets/litellm.env}"
 [ -f "${REPO}/.env" ] && . "${REPO}/.env"
 set +a
 
-: "${LITELLM_MASTER_KEY:=local-dev-key}"
+if [ -z "${LITELLM_MASTER_KEY:-}" ]; then
+  echo "ERROR: falta LITELLM_MASTER_KEY. Crea $HOME/.secrets/litellm.env (chmod 600) con export LITELLM_MASTER_KEY=... (sin commitear)."
+  exit 1
+fi
 export LITELLM_MASTER_KEY
 
 missing=()

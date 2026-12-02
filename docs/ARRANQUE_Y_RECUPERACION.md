@@ -16,3 +16,8 @@ Autoría: Lázaro López Paz, El Prat de Llobregat, Barcelona, España, con asis
 
 ## A4. Ciclo semanal de matriz
 - `run_weekly_due` lee la última ejecución del campo `ts` de `data/subagentes/matriz_actualizar_todo.json` cuando el estado en memoria está vacío (reinicio). Así no vuelve a lanzarse tras cada reinicio.
+
+## Clave maestra de LiteLLM
+- Se guarda en `/home/box/.secrets/litellm.env` (chmod 600), nunca en el repositorio ni en el código.
+- `scripts/start_litellm.sh` y `scripts/recuperar_todo.sh` la cargan de ese archivo. Sin archivo y sin variable de entorno, LiteLLM no arranca (ya no hay valor por defecto).
+- Los clientes de AGs-Core (`app/config.py`) también leen ese archivo. La matriz lo hace igual en `app/ia.py`.

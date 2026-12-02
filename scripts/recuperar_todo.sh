@@ -25,6 +25,7 @@ NNC_CLONE=/workspace/gh_verify/clones/nnc
 MATRIZ=/workspace/matriz-el-prat
 HYBRIX_DIR=$REPO/knowledge/hybrix/paquete
 GEMINI_ENV=/home/box/.secrets/gemini.env
+LITELLM_ENV="${LITELLM_ENV_FILE:-/home/box/.secrets/litellm.env}"
 PYBIN="${PYBIN:-python3}"
 TORCH_INDEX="${TORCH_INDEX:-https://download.pytorch.org/whl/cpu}"
 MODO="${1:-todo}"
@@ -112,6 +113,8 @@ arrancar() {  # arrancar <nombre> <pidfile> <patron> <puerto|-> <log> <dir> <cmd
     [ -n "${API_URL_ENV:-}" ] && export API_URL="$API_URL_ENV"
     # clave Gemini (HYBRIX L5): se carga del archivo dentro del subshell, nunca se imprime
     if [ "${CON_GEMINI:-0}" = 1 ] && [ -f "$GEMINI_ENV" ]; then set -a; . "$GEMINI_ENV"; set +a; fi
+    # clave maestra de LiteLLM (clientes locales: API, matriz, etc.); nunca se imprime
+    if [ -f "$LITELLM_ENV" ]; then set -a; . "$LITELLM_ENV"; set +a; fi
     nohup "$@" >> "$lg" 2>&1 < /dev/null &
     echo $! > "$f"
   )
@@ -166,7 +169,9 @@ servicios() {
     if pid_vivo_de "$ROOT/autopilot.pid" "app.autopilot"; then log "autopilot ya en marcha (pid $(cat "$ROOT/autopilot.pid"))"
     else
       # ojo: `cd X && cmd &` pondría en segundo plano un subshell (el pid sería el de bash, no el de python)
-      ( cd "$REPO"; nohup "$VENV/bin/python" -m app.autopilot --interval 60 >> "$ROOT/autopilot.log" 2>&1 < /dev/null &
+      ( cd "$REPO"
+        if [ -f "$LITELLM_ENV" ]; then set -a; . "$LITELLM_ENV"; set +a; fi
+        nohup "$VENV/bin/python" -m app.autopilot --interval 60 >> "$ROOT/autopilot.log" 2>&1 < /dev/null &
         echo $! > "$ROOT/autopilot.pid" )
       log "autopilot arrancado (pid $(cat "$ROOT/autopilot.pid"))"
     fi
