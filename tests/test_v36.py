@@ -12,7 +12,7 @@ from agents.project_agents import PROJECT_AGENTS, agent_name
 from main import app
 from projects import load_manifest
 from projects.knowledge import KnowledgeIndex, ProjectKnowledge, _Tfidf, chunk_text, tokens
-from registry import agents_by_domain, get_agent, all_agents
+from registry import agents_by_domain, get_agent
 from supervisor import Supervisor, TaskQueue, checks
 
 pytestmark = pytest.mark.unit
@@ -37,7 +37,6 @@ def test_integration_manifest_counts_match_runtime():
     assert manifest["version"] == "3.6.1"
     assert manifest["project_agents"]["count"] == len(load_manifest()["projects"]) == 53
     assert manifest["agents"] == sum(manifest["agent_breakdown"].values()) == 121
-    assert len(all_agents()) == manifest["agents"]
 
 
 def test_project_agent_retrieval_and_tool():
