@@ -83,8 +83,14 @@ if render_visit_badge is not None:
 st.title("AGs-Core v3.6 · estado del stack")
 st.caption("Solo lectura. Los informes son indicios a revisar, no veredictos. "
            "Lo no verificado figura como PENDIENTE DE VERIFICACIÓN.")
-if st.button("Recargar"):
-    st.rerun()
+nav1, nav2, nav3 = st.columns(3)
+with nav1:
+    st.link_button("Abrir API", "http://127.0.0.1:8000/docs")
+with nav2:
+    st.link_button("Abrir UCS", "http://127.0.0.1:8502")
+with nav3:
+    if st.button("Recargar"):
+        st.rerun()
 
 c1, c2 = st.columns(2)
 with c1:

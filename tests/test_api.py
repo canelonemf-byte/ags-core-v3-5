@@ -14,6 +14,14 @@ def test_health():
     assert r.status_code == 200 and r.json()["agents"] == TOTAL
 
 
+def test_root_and_ui_redirect():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert r.json()["ui"] == "http://127.0.0.1:8501"
+    r = client.get("/ui", follow_redirects=False)
+    assert r.status_code in (302, 307)
+
+
 def test_request_id():
     r = client.get("/health", headers={"X-Request-ID": "test-123"})
     assert r.headers["X-Request-ID"] == "test-123"

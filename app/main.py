@@ -3,6 +3,7 @@ import secrets
 import httpx
 from fastapi import Depends, FastAPI, HTTPException, Request, Security
 from fastapi.security import APIKeyHeader
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 import agents  # noqa: F401
 from config import settings
@@ -71,6 +72,22 @@ async def litellm_state():
         return "ready" if r.status_code == 200 else f"http_{r.status_code}"
     except httpx.HTTPError:
         return "unreachable"
+
+@app.get("/", include_in_schema=False)
+async def root():
+    return {
+        "status": "ok",
+        "name": "AGs-Core",
+        "version": VERSION,
+        "ui": "http://127.0.0.1:8501",
+        "ucs": "http://127.0.0.1:8502",
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+@app.get("/ui", include_in_schema=False)
+async def unified_ui():
+    return RedirectResponse("http://127.0.0.1:8501", status_code=302)
 
 @app.get("/health")
 async def health():

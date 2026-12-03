@@ -91,8 +91,7 @@ async def metrics_get(app_name: str, request: Request):
     )
 
 
-@router.api_route("/metrics/visit/{app_name}", methods=["GET", "POST"], name="metrics_visit")
-async def metrics_visit(
+async def _metrics_visit(
     app_name: str,
     request: Request,
     city: str = Query(default="desconocida", max_length=64),
@@ -141,6 +140,30 @@ async def metrics_visit(
             path="/",
         )
     return resp
+
+
+@router.get("/metrics/visit/{app_name}", name="metrics_visit_get")
+async def metrics_visit_get(
+    app_name: str,
+    request: Request,
+    city: str = Query(default="desconocida", max_length=64),
+    visitor_id: Optional[str] = Query(default=None, max_length=128),
+    x_visitor_id: Optional[str] = Header(default=None, alias="X-Visitor-Id"),
+    ags_vid: Optional[str] = Cookie(default=None),
+):
+    return await _metrics_visit(app_name, request, city, visitor_id, x_visitor_id, ags_vid)
+
+
+@router.post("/metrics/visit/{app_name}", name="metrics_visit_post")
+async def metrics_visit_post(
+    app_name: str,
+    request: Request,
+    city: str = Query(default="desconocida", max_length=64),
+    visitor_id: Optional[str] = Query(default=None, max_length=128),
+    x_visitor_id: Optional[str] = Header(default=None, alias="X-Visitor-Id"),
+    ags_vid: Optional[str] = Cookie(default=None),
+):
+    return await _metrics_visit(app_name, request, city, visitor_id, x_visitor_id, ags_vid)
 
 
 @router.get("/metrics/badge/{app_name}")
