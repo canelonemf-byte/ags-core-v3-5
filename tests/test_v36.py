@@ -261,6 +261,10 @@ def test_api_projects():
     r = client.get("/projects/neuroglyq/search", params={"q": "neuromodulacion"}, headers=H)
     assert r.status_code == 200 and r.json()["results"]
     assert client.get("/projects/nope/search", params={"q": "x"}, headers=H).status_code == 404
+    r = client.get("/projects/search", params={"q": "neuro", "k": 2}, headers=H)
+    assert r.status_code == 200
+    assert r.json()["query"] == "neuro"
+    assert isinstance(r.json()["matches"], list)
 
 
 def test_api_tasks_and_status():

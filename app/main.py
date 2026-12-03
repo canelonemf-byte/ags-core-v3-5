@@ -156,6 +156,18 @@ def project_search(pid: str, q: str, k: int = 4, x_api_key: str | None = Securit
         raise HTTPException(404, f"Proyecto {pid} no existe")
     return {"project": pid, "results": get_index().search(pid, q, max(1, min(k, 20)))}
 
+@app.get("/projects/search")
+def projects_search(q: str, k: int = 3, x_api_key: str | None = Security(api_key_header)):
+    auth(x_api_key)
+    results = []
+    per_project = max(1, min(k, 10))
+    for project in load_manifest()["projects"]:
+        pid = project["id"]
+        hits = get_index().search(pid, q, per_project)
+        if hits:
+            results.append({"project": pid, "results": hits})
+    return {"query": q, "projects": len(results), "matches": results}
+
 @app.post("/tasks", status_code=201)
 async def create_task(req: SupervisorTask, x_api_key: str | None = Security(api_key_header)):
     auth(x_api_key)

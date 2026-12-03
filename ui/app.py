@@ -10,6 +10,7 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import httpx
 import streamlit as st
@@ -44,6 +45,15 @@ def get(path: str, auth: bool = False):
         r.raise_for_status()
         return r.json(), None
     except Exception as exc:  # se muestra el error tal cual, sin inventar estado
+        return None, f"{type(exc).__name__}: {exc}"
+
+def post(path: str, payload: dict, auth: bool = True):
+    headers = {"X-API-Key": api_key()} if auth else {}
+    try:
+        r = httpx.post(API + path, json=payload, headers=headers, timeout=60)
+        r.raise_for_status()
+        return r.json(), None
+    except Exception as exc:
         return None, f"{type(exc).__name__}: {exc}"
 
 
@@ -104,6 +114,37 @@ else:
                      **{s: c.get(s, 0) for s in SEVS}, "informe": c.get("generated") or "sin informe"})
     st.write(f"{projects.get('total', len(rows))} proyectos")
     st.dataframe(rows, width="stretch", hide_index=True)
+
+st.subheader("Uso unificado de proyectos")
+if projects is not None:
+    project_ids = [p["id"] for p in projects.get("projects", [])]
+    project_id = st.selectbox("Proyecto", project_ids, index=0)
+    task = st.text_area("Pregunta o tarea", placeholder="Ej.: resume los riesgos y las herramientas disponibles")
+    col_search, col_run = st.columns(2)
+    with col_search:
+        search_clicked = st.button("Buscar en todos los proyectos")
+    with col_run:
+        run_clicked = st.button("Consultar proyecto seleccionado")
+    if task.strip() and search_clicked:
+        r, search_err = get(f"/projects/search?q={quote(task)}&k=2", auth=True)
+        if search_err:
+            st.error(search_err)
+        elif r:
+            st.write(f"{r.get('projects', 0)} proyectos con coincidencias")
+            for match in r.get("matches", []):
+                with st.expander(match["project"], expanded=True):
+                    for hit in match["results"]:
+                        st.markdown(f"**{hit['file']}** · score `{hit['score']}`")
+                        st.write(hit["text"][:700])
+    if task.strip() and run_clicked:
+        agent = "proj_" + project_id.replace("-", "_")
+        r, run_err = post(f"/run/agent/{agent}", {"task": task, "context": None})
+        if run_err:
+            st.error(run_err)
+        elif r:
+            st.markdown(r.get("output", "_Sin respuesta._"))
+            if r.get("sources"):
+                st.caption("Fuentes: " + ", ".join(r["sources"]))
 
 st.subheader("reports/SUMMARY.md")
 summary = REPORTS / "SUMMARY.md"
