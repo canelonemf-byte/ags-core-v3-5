@@ -4,6 +4,7 @@ import json
 import time
 
 import os
+from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
@@ -22,12 +23,20 @@ H = {"X-API-Key": "test-key"}
 def test_manifest_and_agents():
     ps = load_manifest()["projects"]
     ids = [p["id"] for p in ps]
-    assert len(ids) >= 46 and len(set(ids)) == len(ids)
+    assert len(ids) == 53 and len(set(ids)) == len(ids)
     assert len(PROJECT_AGENTS) == len(ids) == len(agents_by_domain("project"))
     assert "atlas0-ordenador2-6-x-10" in ids and "fusi-n-carpeta" in ids
     for p in ps:
         a = get_agent(agent_name(p["id"]))
         assert a.project["id"] == p["id"] and a.description and a.system_prompt
+
+
+def test_integration_manifest_counts_match_runtime():
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "integration_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["version"] == "3.6.1"
+    assert manifest["project_agents"]["count"] == len(load_manifest()["projects"]) == 53
+    assert manifest["agents"] == sum(manifest["agent_breakdown"].values()) == 121
 
 
 def test_project_agent_retrieval_and_tool():

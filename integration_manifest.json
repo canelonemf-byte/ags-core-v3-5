@@ -1,8 +1,16 @@
 {
   "schema": "llp.ags_core.integration.v1",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "gateway": "litellm",
-  "agents": 84,
+  "agents": 121,
+  "agent_breakdown": {
+    "llm_agents": 31,
+    "project_agents": 53,
+    "deterministic_tool_agents": 6,
+    "local_agsgpt_agents": 1,
+    "local_subagents": 7,
+    "additional_agents": 23
+  },
   "policy": {
     "empty_url_disables_integration": true,
     "no_invented_endpoints": true,
@@ -17,7 +25,7 @@
   },
   "project_agents": {
     "manifest": "projects.json",
-    "count": 46,
+    "count": 53,
     "knowledge": "knowledge/",
     "retrieval": "tfidf+keywords (scikit-learn opcional)"
   },

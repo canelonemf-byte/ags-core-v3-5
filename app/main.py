@@ -13,7 +13,7 @@ from ags_local import get_engine
 from supervisor import get_supervisor
 from projects import load_manifest, get_index
 
-VERSION = "3.6.0"
+VERSION = "3.6.1"
 app = FastAPI(title="AGs-Core", version=VERSION)
 
 from metrics_api import router as metrics_router
