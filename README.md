@@ -1,6 +1,6 @@
 # ags-core-v3-5
 
-# AGs-Core v3.6 — 121 agentes (verificado con `GET /health` el 11-11-2026): 53 agentes de proyecto (uno por proyecto de `projects.json`) + 38 de la v3.5 (31 por LLM vía LiteLLM, 6 herramientas físicas deterministas `tool_<proyecto>` y 1 agente local `agsgpt` PyTorch) + 7 sub-agentes locales (`app/agents/subagents.py`) + 23 de matriz_el_prat, gemini_reviewer y maestro_cuantico.
+# AGs-Core v3.6.1 — 121 agentes declarados: 53 agentes de proyecto (uno por proyecto de `projects.json`) + 38 agentes base (31 por LLM vía LiteLLM, 6 herramientas físicas deterministas `tool_<proyecto>` y 1 agente local `agsgpt` PyTorch) + 7 sub-agentes locales (`app/agents/subagents.py`) + 23 agentes adicionales de matriz_el_prat, gemini_reviewer y maestro_cuantico. El recuento debe contrastarse con `GET /health` en cada despliegue.
 
 ## Autoría
 
@@ -8,6 +8,13 @@
 - **ORCID:** [0000-0001-8601-1963](https://orcid.org/0000-0001-8601-1963)
 - Elaborado con asistencia de inteligencia artificial
 - Sin afiliaciones institucionales
+
+## Versión
+
+- Código API: `3.6.1`.
+- Manifiesto de proyectos: 53 entradas.
+- Recuento declarado: 121 agentes; la API expone el recuento efectivo en `GET /health`.
+- CI: compila módulos Python y ejecuta pruebas unitarias; no sustituye pruebas de despliegue con proveedores reales.
 
 ## Estado
 
