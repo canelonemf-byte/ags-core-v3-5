@@ -5,10 +5,10 @@
   {
    "id": "agsgpt-lora",
    "name": "agsgpt-lora",
-   "repo": "",
+   "repo": "canelonemf-byte/agsgpt-lora",
    "source": "local",
-   "url": "",
-   "description": "AGsGPT + LoRA: capa de red neuronal con adaptadores LoRA sobre AGs-Core. Hipótesis E1; sin código ni adaptadores entrenados.",
+   "url": "https://github.com/canelonemf-byte/agsgpt-lora",
+   "description": "AGsGPT + LoRA: capa de red neuronal con adaptadores LoRA sobre AGs-Core. Código E2 (agsgpt/model.py y tests). Adaptadores entrenados: no acreditados (E1).",
    "keywords": [
     "agsgpt",
     "lora",
@@ -19,7 +19,7 @@
    "files": 1,
    "binaries_or_skipped": [],
    "license_declared_by_author": true,
-   "evidencia_nivel": "E1"
+   "evidencia_nivel": "E2"
   },
   {
    "id": "api-seguridad-postcuantica",
@@ -714,9 +714,9 @@
   {
    "id": "oraculo-mesoscopico",
    "name": "ORÁCULO MESOSCÓPICO",
-   "repo": null,
+   "repo": "",
    "source": "local",
-   "url": null,
+   "url": "",
    "description": "ORÁCULO MESOSCÓPICO: predicción probabilística y simulación mesoscópica; indicar siempre incertidumbre, supuestos y límites. Evidencia E0, PENDIENTE DE VERIFICACIÓN: sin documentos fuente.",
    "keywords": [
     "oraculo",
