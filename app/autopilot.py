@@ -8,7 +8,6 @@ Cada ciclo: reencola tareas atascadas, siembra las revisiones estándar que toca
 Deja un latido en la cola para que GET /supervisor/status sepa si está vivo.
 """
 import argparse
-import fcntl
 import importlib
 import logging
 import os
@@ -41,19 +40,41 @@ def reload_config():
 
 
 def acquire_lock(pid_file):
-    """Bloqueo exclusivo (flock) sobre pid_file y escribe el PID real de Python.
+    """Bloqueo exclusivo sobre pid_file y escribe el PID real de Python.
     Devuelve el descriptor abierto, o None si ya hay otra instancia activa."""
     Path(pid_file).parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(str(pid_file), os.O_RDWR | os.O_CREAT, 0o644)
+    pid_path = Path(pid_file)
+    pid_fd = os.open(str(pid_path), os.O_RDWR | os.O_CREAT, 0o644)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if os.name == "nt":
+            import msvcrt
+            lock_fd = os.open(str(pid_path) + ".lock", os.O_RDWR | os.O_CREAT, 0o644)
+            if os.fstat(lock_fd).st_size == 0:
+                os.write(lock_fd, b"\0")
+            os.lseek(lock_fd, 0, os.SEEK_SET)
+            try:
+                msvcrt.locking(lock_fd, msvcrt.LK_NBLCK, 1)
+            except OSError:
+                os.close(lock_fd)
+                os.close(pid_fd)
+                return None
+            os.ftruncate(pid_fd, 0)
+            os.lseek(pid_fd, 0, os.SEEK_SET)
+            os.write(pid_fd, f"{os.getpid()}\n".encode())
+            os.fsync(pid_fd)
+            os.close(pid_fd)
+            return lock_fd
+        else:
+            import fcntl
+            fcntl.flock(pid_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
-        os.close(fd)
+        os.close(pid_fd)
         return None
-    os.ftruncate(fd, 0)
-    os.write(fd, f"{os.getpid()}\n".encode())
-    os.fsync(fd)
-    return fd
+    os.ftruncate(pid_fd, 0)
+    os.lseek(pid_fd, 0, os.SEEK_SET)
+    os.write(pid_fd, f"{os.getpid()}\n".encode())
+    os.fsync(pid_fd)
+    return pid_fd
 
 log = logging.getLogger("autopilot")
 

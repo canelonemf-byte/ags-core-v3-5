@@ -87,20 +87,38 @@ def load_pairs():
 
 
 def cosine_pairs(texts, threshold):
-    from sklearn.feature_extraction.text import TfidfVectorizer
-    from sklearn.metrics.pairwise import cosine_similarity
     if len(texts) < 2:
         return []
-    X = TfidfVectorizer(analyzer="char_wb", ngram_range=(5, 5), sublinear_tf=True, min_df=1).fit_transform(texts)
+    try:
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.metrics.pairwise import cosine_similarity
+        X = TfidfVectorizer(analyzer="char_wb", ngram_range=(5, 5), sublinear_tf=True, min_df=1).fit_transform(texts)
+        matrix = cosine_similarity(X, X)
+    except (ImportError, OSError):
+        from collections import Counter
+        vectors = [Counter(text[i:i + 5] for i in range(len(text) - 4)) for text in texts]
+        norms = [(sum(v * v for v in vector.values())) ** 0.5 for vector in vectors]
+        matrix = []
+        for i, left in enumerate(vectors):
+            row = []
+            for j, right in enumerate(vectors):
+                dot = sum(value * right.get(shingle, 0) for shingle, value in left.items())
+                denominator = norms[i] * norms[j]
+                row.append(dot / denominator if denominator else 0.0)
+            matrix.append(row)
     out = []
     step = 500
-    for a in range(0, X.shape[0], step):
-        S = cosine_similarity(X[a:a + step], X)
+    for a in range(0, len(texts), step):
+        S = matrix[a:a + step] if isinstance(matrix, list) else matrix[a:a + step]
         for r, row in enumerate(S):
             i = a + r
-            for j in (row > threshold - 1e-9).nonzero()[0]:
+            indices = range(len(row)) if isinstance(row, list) else (row > threshold - 1e-9).nonzero()[0]
+            for j in indices:
+                value = row[j]
+                if value <= threshold - 1e-9:
+                    continue
                 if j > i:
-                    out.append((i, int(j), float(row[j])))
+                    out.append((i, int(j), float(value)))
     return out
 
 

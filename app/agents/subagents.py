@@ -208,7 +208,13 @@ class Preflight7B(WorkerAgent):
         except Exception:
             pass
         if not gpu: prob.append("sin GPU: entrenamiento 7B bloqueado")
-        mem = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo") if l.split(":")[0] in ("MemTotal", "MemAvailable")}
+        mem = {}
+        if os.name != "nt":
+            try:
+                mem = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo", encoding="utf-8")
+                       if l.split(":")[0] in ("MemTotal", "MemAvailable")}
+            except (OSError, ValueError):
+                mem = {}
         disk = shutil.disk_usage(ROOT)
         lic = json.loads((KN / "fusi-n-carpeta" / "licencias.json").read_text(encoding="utf-8")) if (KN / "fusi-n-carpeta" / "licencias.json").exists() else {}
         n_train = splits["train"]["pares"]
