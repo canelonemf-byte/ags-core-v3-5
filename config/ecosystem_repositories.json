@@ -1,0 +1,62 @@
+{
+  "schema": "llp.ags_ecosystem_registry.v1",
+  "registry_version": "1.0.0",
+  "updated_at": "2026-12-03",
+  "policy": {
+    "canonical_repository_per_project": true,
+    "do_not_copy_repositories_without_license_review": true,
+    "runtime_integration_requires_contract_and_smoke_test": true,
+    "simulation_is_not_hardware_validation": true,
+    "no_secrets_in_registry": true
+  },
+  "repositories": [
+    {
+      "id": "ags_core",
+      "repository": "canelonemf-byte/ags-core-v3-5",
+      "role": "orchestrator_and_api",
+      "integration": "native_repository",
+      "runtime_status": "code_present_deployment_unverified"
+    },
+    {
+      "id": "agsgpt_lora",
+      "repository": "canelonemf-byte/agsgpt-lora",
+      "role": "local_transformer_and_lora_adapters",
+      "integration": "canonical_external_repository_reference",
+      "runtime_status": "separate_repository_runtime_link_unverified",
+      "training_status": "trained_domain_adapters_not_verified"
+    },
+    {
+      "id": "agsgpt_service",
+      "repository": "canelonemf-byte/agsgpt",
+      "role": "service_api_and_provider_fallback",
+      "integration": "canonical_external_repository_reference",
+      "runtime_status": "separate_repository_runtime_link_unverified"
+    },
+    {
+      "id": "red_neuronal_gpt_pytorch",
+      "repository": "canelonemf-byte/red-neuronal-gpt-pytorch",
+      "role": "experimental_pytorch_gpt",
+      "integration": "canonical_external_repository_reference",
+      "runtime_status": "experimental_separate_repository"
+    },
+    {
+      "id": "omniscience_lora",
+      "repository": "canelonemf-byte/omniscience-lora",
+      "role": "scientific_training_data_and_lora_experiments",
+      "integration": "canonical_external_repository_reference",
+      "runtime_status": "separate_repository_training_automation_unverified"
+    }
+  ],
+  "acceptance_gates": [
+    "all_ci_checks_green",
+    "manifest_counts_match_runtime_api",
+    "local_model_load_generate_smoke_test",
+    "lora_adapter_load_and_inference_test",
+    "provider_contract_tests_with_mocked_responses",
+    "real_provider_tests_only_with_explicit_credentials_and_budget",
+    "project_registry_links_resolve",
+    "dependency_license_inventory_complete",
+    "secret_scan_clean_and_historical_secret_rotation_confirmed",
+    "deployment_healthcheck_and_restart_test"
+  ]
+}
