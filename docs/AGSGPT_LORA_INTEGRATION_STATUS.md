@@ -20,31 +20,34 @@ Los cuatro repositorios externos están registrados como referencias canónicas.
 
 ## Cambio v3.6.1 integrado
 
-El PR #5 se fusionó en `main` después de que GitHub Actions completara correctamente la compilación y las pruebas.
+El PR #5 se fusionó en `main`.
 
-- Compilación: 100 archivos Python, correcta.
-- Tests: correctos en la ejecución del PR.
-- Se corrigió `tests/test_api.py::test_health_reports_litellm_state`: compara con `main.VERSION` y valida el estado de LiteLLM sin precedencia ambigua.
-- Se declaró `requests` como dependencia necesaria.
-- Se sincronizaron versión y manifiestos de proyectos.
-- Se añadió `config/ecosystem_repositories.json`.
-- Se añadió este documento de aceptación y estado.
+- Corregida `tests/test_api.py::test_health_reports_litellm_state`.
+- Declarada la dependencia `requests`.
+- Sincronizados manifiestos y referencias de proyectos.
+- Añadido el registro de repositorios canónicos.
+- Añadidos criterios de aceptación, seguridad y propiedad intelectual.
 
-PR: https://github.com/canelonemf-byte/ags-core-v3-5/pull/5
+## Verificación CI
 
-La CI verde del PR valida el conjunto automatizado de ese workflow; no demuestra por sí sola el funcionamiento de un despliegue, proveedores reales ni adaptadores LoRA entrenados.
+- CI del PR #5: PASS.
+- CI posterior al merge en `main`: PASS.
+- Workflow run: 47113827615.
+- Commit probado: `e076fa80aac6f80eba8229257f5b9ce91eabb1cf`.
+- Compilación y tests del workflow: completados correctamente.
+
+Esta CI valida el workflow automatizado ejecutado en GitHub. No demuestra por sí sola el funcionamiento de un despliegue, proveedores reales ni adaptadores LoRA entrenados.
 
 ## Criterios de aceptación pendientes
 
-1. Confirmar CI posterior al merge en `main`.
-2. Calcular recuentos de agentes desde el runtime y no solo desde manifiestos.
-3. Ejecutar carga, generación y cierre del modelo local AGsGPT.
-4. Ejecutar carga e inferencia con al menos un adaptador LoRA real, registrando hash del artefacto.
-5. Comprobar contratos de proveedores con mocks; pruebas reales solo con claves configuradas, presupuesto y consentimiento.
-6. Verificar que todos los IDs de proyectos son únicos y que los repositorios canónicos resuelven.
-7. Completar inventario de dependencias, licencias y avisos de atribución.
-8. Confirmar escaneo de secretos limpio y rotación de cualquier clave expuesta históricamente.
-9. Ejecutar despliegue de prueba con healthcheck, apagado ordenado y recuperación tras reinicio.
+1. Calcular recuentos de agentes desde el runtime y no solo desde manifiestos.
+2. Ejecutar carga, generación y cierre del modelo local AGsGPT.
+3. Ejecutar carga e inferencia con al menos un adaptador LoRA real, registrando hash del artefacto.
+4. Comprobar contratos de proveedores con mocks; pruebas reales solo con claves configuradas, presupuesto y consentimiento.
+5. Verificar que todos los IDs de proyectos son únicos y que los repositorios canónicos resuelven.
+6. Completar inventario de dependencias, licencias y avisos de atribución.
+7. Confirmar escaneo de secretos limpio y rotación de cualquier clave expuesta históricamente.
+8. Ejecutar despliegue de prueba con healthcheck, apagado ordenado y recuperación tras reinicio.
 
 ## Seguridad y operación
 
@@ -64,7 +67,7 @@ El repositorio principal declara MIT. Esa licencia no concede automáticamente d
 - Registro de repositorios canónicos: integrado en `main`.
 - Corrección de test de health y dependencia: integrada en `main`.
 - CI del PR #5: PASS.
-- CI posterior al merge en `main`: pendiente de confirmación.
+- CI posterior al merge en `main`: PASS.
 - Integración de runtime AGsGPT/LoRA: pendiente de pruebas end-to-end.
 - Entrenamiento de adaptadores especializados: no acreditado.
 - Despliegue persistente: no acreditado desde GitHub.
